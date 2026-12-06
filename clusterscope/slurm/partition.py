@@ -36,7 +36,7 @@ def get_partition_resources(partition: str) -> dict:
     for line in result.strip().split("\n"):
         if not line:
             continue
-        gres, cpus = line.split(",")
+        gres, cpus = line.rsplit(",", 1)
         gpus = parse_gres(gres)
 
         max_gpus = max(max_gpus, gpus)
