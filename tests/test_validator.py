@@ -10,7 +10,7 @@ import unittest
 
 from unittest.mock import patch
 
-from clusterscope.slurm.partition import PartitionInfo
+from clusterscope.slurm.partition import get_partition_resources, PartitionInfo
 from clusterscope.validate import job_gen_task_slurm_validator
 
 
@@ -20,6 +20,13 @@ def has_slurm():
 
 
 class TestValidator(unittest.TestCase):
+
+    @patch("clusterscope.slurm.partition.run_cli")
+    def test_partition_resources_preserve_gres_with_socket_commas(self, mock_run):
+        mock_run.return_value = "gpu:a100:4(S:0,2),64\n(null),128\n"
+        self.assertEqual(
+            get_partition_resources("test-partition"), {"max_gpus": 4, "max_cpus": 128}
+        )
 
     def test_job_gen_task_slurm_validator_no_args(self):
         with self.assertRaises(ValueError):
